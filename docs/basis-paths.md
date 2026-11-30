@@ -1,126 +1,79 @@
 # Control-Flow Graph and Basis Path Analysis
 
-Method under analysis: `RegistrationService.enroll(String studentId, String courseCode)`
+> **Owner: Area 3.** This file is a template. Fill it in and delete this note.
 
-This method was chosen because it contains five decisions and every one of them
-produces a different, observable outcome.
+## Method
+
+`RegistrationService.enroll(String studentId, String courseCode)`
+
+It was chosen because it contains several decisions and each one produces a
+different, observable result.
 
 ## 1. Numbered source
 
+Copy the method here and give every statement or block a number (N1, N2, ...).
+Group consecutive statements with no branch between them into one node.
+
 ```
-N1   Validator.requireValidStudentId(studentId)
-     Validator.requireValidCourseCode(courseCode)
-     student = findStudent(studentId)
-     course  = findCourse(courseCode)
-
-N2   D1: if (course.isEnrolled(studentId))
-N3        return ALREADY_ENROLLED
-
-N4   D2: if (!isEligible(student, course))
-N5        return NOT_ELIGIBLE
-
-N6   D3: if (student.getCurrentCredits() + course.getCredits() > MAX_CREDITS)
-N7        return CREDIT_LIMIT_EXCEEDED
-
-N8   D4: if (course.isFull())
-N9        D5: if (course.isWaitlisted(studentId))
-N10           return ALREADY_WAITLISTED
-N11        course.addToWaitlist(studentId)
-           return WAITLISTED
-
-N12  course.addStudent(studentId)
-     student.addCredits(course.getCredits())
-     return ENROLLED
-
-N13  exit
+N1   ...
+N2   ...
 ```
 
 ## 2. Control-flow graph
 
+Draw the graph. You can sketch it on paper and photograph it, draw it in
+draw.io, or do it in text like this:
+
 ```
-                    N1
-                     |
-                    N2  (D1 duplicate?)
-                  T / \ F
-                  N3   N4  (D2 ineligible?)
-                   |  T / \ F
-                   |  N5   N6  (D3 over credit limit?)
-                   |   |  T / \ F
-                   |   |  N7   N8  (D4 course full?)
-                   |   |   |  T / \ F
-                   |   |   |  N9   N12
-                   |   |   | T/ \F   |
-                   |   |   | N10 N11 |
-                   |   |   |  |   |  |
-                   +---+---+--+---+--+
-                             |
-                            N13
+        N1
+         |
+        N2
+      T / \ F
+     N3    N4
 ```
 
-Edge list:
+Then list the edges, which is what you actually count:
 
 | From | To | Condition |
 | --- | --- | --- |
-| N1 | N2 | - |
-| N2 | N3 | D1 true |
-| N2 | N4 | D1 false |
-| N4 | N5 | D2 true |
-| N4 | N6 | D2 false |
-| N6 | N7 | D3 true |
-| N6 | N8 | D3 false |
-| N8 | N9 | D4 true |
-| N8 | N12 | D4 false |
-| N9 | N10 | D5 true |
-| N9 | N11 | D5 false |
-| N3, N5, N7, N10, N11, N12 | N13 | - |
+| | | |
 
 ## 3. Cyclomatic complexity
 
-Nodes `N = 13`, edges `E = 17`, predicate nodes `P = 5` (D1..D5).
+Count the nodes and edges from your own graph, then compute it twice:
 
 ```
-V(G) = E - N + 2 = 17 - 13 + 2 = 6
-V(G) = P + 1     = 5 + 1       = 6
+V(G) = E - N + 2 = ?
+V(G) = P + 1     = ?      (P = number of predicate nodes)
 ```
 
-Both formulas agree, so the basis set contains **6 independent paths**.
+If the two numbers disagree, the graph is wrong - usually a missing edge or a
+node that should have been split. Fix it before going on.
+
+`V(G)` is the number of independent paths in the basis set.
 
 ## 4. Independent basis paths
 
+List exactly `V(G)` paths. Each one must introduce at least one edge that none
+of the earlier paths used.
+
 | Path | Node sequence | Decisions | Outcome |
 | --- | --- | --- | --- |
-| P1 | N1-N2-N3-N13 | D1 = T | `ALREADY_ENROLLED` |
-| P2 | N1-N2-N4-N5-N13 | D1 = F, D2 = T | `NOT_ELIGIBLE` |
-| P3 | N1-N2-N4-N6-N7-N13 | D1 = F, D2 = F, D3 = T | `CREDIT_LIMIT_EXCEEDED` |
-| P4 | N1-N2-N4-N6-N8-N12-N13 | D1 = F, D2 = F, D3 = F, D4 = F | `ENROLLED` |
-| P5 | N1-N2-N4-N6-N8-N9-N11-N13 | D1 = F, D2 = F, D3 = F, D4 = T, D5 = F | `WAITLISTED` |
-| P6 | N1-N2-N4-N6-N8-N9-N10-N13 | D1 = F, D2 = F, D3 = F, D4 = T, D5 = T | `ALREADY_WAITLISTED` |
+| P1 | | | |
 
 ## 5. Feasibility and mapping to tests
 
-All six paths are feasible: no two decisions contradict each other, because
-each one reads a different piece of state (enrollment set, eligibility,
-credit load, seat count, waitlist).
+A path is feasible if some input can actually drive it. A path is infeasible
+when two of its decisions contradict each other.
 
-| Path | Feasible | Test that covers it |
-| --- | --- | --- |
-| P1 | yes | `Area3CapacityTest.duplicateEnrollmentIsRejected` |
-| P2 | yes | `Area2EligibilityTest.ineligibleStudentIsNotEnrolled` |
-| P3 | yes | TODO 3 in `Area3CapacityTest` (credit limit) |
-| P4 | yes | `Area3CapacityTest.capacityBoundary` (first two enrollments) |
-| P5 | yes | `Area3CapacityTest.capacityBoundary` (third student) |
-| P6 | yes | TODO 2 in `Area3CapacityTest` (already waitlisted) |
+| Path | Feasible | Why / why not | Test that covers it |
+| --- | --- | --- | --- |
+| P1 | | | |
 
-Executing these six paths covers every edge of the graph, so branch coverage of
-`enroll` reaches 100 percent.
+Say what coverage you reach once all the feasible paths are executed.
 
-## 6. Paths that leave the method before N2
+## 6. Exits that are not in the basis set
 
-`requireValidStudentId` and `requireValidCourseCode` throw a
-`ValidationException`, and `findStudent` / `findCourse` throw a
-`NotFoundException`. These exits are not part of the basis set above because
-they leave N1 abnormally, but they still need tests:
-
-- `Area1ValidationTest.requireValidStudentIdThrows`
-- `Area3CapacityTest.malformedIdThrowsAndChangesNothing`
-- TODO 4 in `Area3CapacityTest` (unknown but well-formed course code)
+Some calls leave the method by throwing before the first decision is reached.
+List them and say which tests cover them, and why they are not part of the
+basis set above.

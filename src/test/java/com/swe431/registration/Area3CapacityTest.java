@@ -1,6 +1,5 @@
 package com.swe431.registration;
 
-import com.swe431.registration.exception.ValidationException;
 import com.swe431.registration.model.Course;
 import com.swe431.registration.model.EnrollmentResult;
 import com.swe431.registration.model.Student;
@@ -9,16 +8,15 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * AREA 3 - Course capacity and duplicate enrollment.
  *
  * <p>Owner: ______________________</p>
  *
- * <p>Branches under test in {@link RegistrationService#enroll(String, String)}:
- * D1 (duplicate), D4 (capacity) and D5 (already waitlisted).</p>
+ * <p>Method under test: {@link RegistrationService#enroll(String, String)}.
+ * Read it first. It makes five decisions in a row and each one returns a
+ * different result.</p>
  */
 @DisplayName("Area 3 - Capacity and duplicate enrollment")
 class Area3CapacityTest {
@@ -29,8 +27,7 @@ class Area3CapacityTest {
     @BeforeEach
     void setUp() {
         service = new RegistrationService();
-        // Capacity 2 keeps the full/not-full boundary one step away.
-        smallCourse = new Course("SWE431", "Software Testing", 3, 2);
+        smallCourse = new Course("SWE431", "Software Testing", 3, 2);  // capacity 2
         service.addCourse(smallCourse);
 
         for (int i = 1; i <= 4; i++) {
@@ -38,75 +35,46 @@ class Area3CapacityTest {
         }
     }
 
-    /**
-     * BOUNDARY INPUT - the capacity edge.
-     * With capacity 2 the seat count walks 2 -> 1 -> 0, and the third student
-     * is the first one to meet a full course. Asserting the seat count after
-     * every step is what catches an off-by-one in isFull().
-     */
+    /** Worked example, so you can see the shape of a test. */
     @Test
-    @DisplayName("seats run out exactly at the capacity, the next student is waitlisted")
-    void capacityBoundary() {
-        assertEquals(2, smallCourse.getAvailableSeats(), "course starts empty");
+    @DisplayName("a student with a free seat is enrolled")
+    void studentIsEnrolledWhenSeatsAreFree() {
+        EnrollmentResult result = service.enroll("20210001", "SWE431");
 
-        assertEquals(EnrollmentResult.ENROLLED, service.enroll("20210001", "SWE431"));
-        assertEquals(1, smallCourse.getAvailableSeats(), "one seat used");
-
-        assertEquals(EnrollmentResult.ENROLLED, service.enroll("20210002", "SWE431"));
-        assertEquals(0, smallCourse.getAvailableSeats(), "course is now exactly full");
-        assertTrue(smallCourse.isFull());
-
-        // The third student meets a full course, so the capacity branch runs.
-        assertEquals(EnrollmentResult.WAITLISTED, service.enroll("20210003", "SWE431"));
-        assertEquals(2, smallCourse.getEnrolledCount(),
-                "a waitlisted student must not take a seat");
-        assertTrue(smallCourse.isWaitlisted("20210003"));
+        assertEquals(EnrollmentResult.ENROLLED, result);
+        assertEquals(1, smallCourse.getEnrolledCount(), "the seat count went up");
     }
 
-    /**
-     * DUPLICATE ENROLLMENT.
-     * The second attempt must be rejected *and* must leave the seat count
-     * alone. Checking only the return value would miss an implementation that
-     * returns ALREADY_ENROLLED but still charges the credits.
-     */
-    @Test
-    @DisplayName("a second enrollment attempt changes nothing")
-    void duplicateEnrollmentIsRejected() {
-        service.enroll("20210001", "SWE431");
-        int creditsAfterFirst = service.getStudent("20210001").getCurrentCredits();
-
-        EnrollmentResult second = service.enroll("20210001", "SWE431");
-
-        assertEquals(EnrollmentResult.ALREADY_ENROLLED, second);
-        assertEquals(1, smallCourse.getEnrolledCount(), "seat count must not change");
-        assertEquals(creditsAfterFirst, service.getStudent("20210001").getCurrentCredits(),
-                "credits must not be charged twice");
-    }
-
-    /**
-     * EXCEPTION ASSERTION.
-     * enroll() must reject a malformed ID before it touches any state, so the
-     * course is still empty afterwards.
-     */
-    @Test
-    @DisplayName("a malformed student ID throws before anything is changed")
-    void malformedIdThrowsAndChangesNothing() {
-        assertThrows(ValidationException.class,
-                () -> service.enroll("12", "SWE431"));
-
-        assertEquals(0, smallCourse.getEnrolledCount(),
-                "validation runs before any state change");
-    }
-
-    // TODO (Area 3 owner) - add at least the following tests:
+    // ------------------------------------------------------------------
+    // YOUR WORK - at least 4 more tests
+    // ------------------------------------------------------------------
     //
-    //  1. A course with capacity 1: enroll one student, then check that
-    //     isFull() is true and getAvailableSeats() is 0.
-    //  2. A student who is already on the waitlist tries to enroll again.
-    //     Expected: ALREADY_WAITLISTED, and the waitlist size stays 1.
-    //  3. The credit-limit branch (D3): give a student 21 credits already,
-    //     then try to add a 3-credit course. Expected: CREDIT_LIMIT_EXCEEDED.
-    //     Boundary: 18 + 3 = 21 must still be ENROLLED, 19 + 3 = 22 must not.
-    //  4. Enrolling in an unknown course code that is still well formed
-    //     (for example "XYZ999"). Expected: NotFoundException.
+    //  1. The capacity edge. A course with capacity 2 can be walked up to full
+    //     and one step past it. Decide what you assert at each step. Returning
+    //     the right enum is not enough - check the seat count too.
+    //
+    //  2. Duplicate enrollment. A second attempt must be rejected. But think
+    //     about what a careless implementation might still do to the student's
+    //     credits while rejecting it, and assert that too.
+    //
+    //  3. The credit limit. There is a maximum per semester in
+    //     RegistrationService. Which credit loads sit either side of it?
+    //
+    //  4. A malformed identifier. enroll() validates before it touches state,
+    //     so use assertThrows AND check that nothing changed.
+    //
+    //  5. A well-formed course code that no course has. What should happen?
+    //
+    // ------------------------------------------------------------------
+    // ALSO YOURS: the control-flow graph and basis paths
+    // ------------------------------------------------------------------
+    //
+    // The assignment asks for a control-flow graph of one method with multiple
+    // decisions, its independent basis paths, and a mapping from the feasible
+    // paths to tests. enroll() is that method - it is in your area.
+    //
+    // Steps: number the statements, draw the graph, count nodes and edges,
+    // compute the cyclomatic complexity two ways (E - N + 2, and predicates+1)
+    // and check they agree, then list that many independent paths and say which
+    // test covers each. Write it up in docs/basis-paths.md.
 }

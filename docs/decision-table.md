@@ -1,58 +1,64 @@
 # Enrollment Decision Table
 
-Method: `RegistrationService.isEligible(Student student, Course course)`
+> **Owner: Area 2.** This file is a template. Fill it in and delete this note.
+
+## What a decision table is
+
+A decision table lists every combination of the conditions a piece of logic
+checks, and the action that results from each combination. It is a way of
+proving you have not left a combination untested.
+
+With `n` independent yes/no conditions there are `2^n` rules.
+
+## Method
+
+`RegistrationService.isEligible(Student student, Course course)`
 
 ## Conditions
 
-| ID | Condition | Source |
+Read the method and list every separate thing it checks.
+
+| ID | Condition | Where it is checked |
 | --- | --- | --- |
-| C1 | The student record is active | `student.isActive()` |
-| C2 | GPA reaches the course minimum | `student.getGpa() >= course.getMinGpa()` |
-| C3 | Every prerequisite has been completed | `student.hasCompleted(p)` for all `p` |
+| C1 | | |
+| C2 | | |
+| C3 | | |
 
 ## Action
 
 | ID | Action |
 | --- | --- |
-| A1 | Student is eligible (`isEligible` returns `true`) |
+| A1 | |
 
 ## Table
 
-Three independent yes/no conditions give `2^3 = 8` rules. All eight are listed
-so that no combination is left untested.
+Add one row per combination. How many rows should there be?
 
-| Rule | C1 active | C2 GPA ok | C3 prereqs ok | A1 eligible |
+| Rule | C1 | C2 | C3 | A1 |
 | --- | --- | --- | --- | --- |
-| R1 | Y | Y | Y | **Y** |
-| R2 | Y | Y | N | N |
-| R3 | Y | N | Y | N |
-| R4 | Y | N | N | N |
-| R5 | N | Y | Y | N |
-| R6 | N | Y | N | N |
-| R7 | N | N | Y | N |
-| R8 | N | N | N | N |
+| R1 | | | | |
+| R2 | | | | |
 
-## Why only R1 is positive
+## Why the table looks the way it does
 
-The three conditions are joined by AND, so a single N anywhere is enough to
-reject the student. R1 is the only rule where all three hold.
+Explain in a sentence or two why only some rules produce a positive action.
+What does that tell you about how the conditions are combined?
 
-Rules R2 to R8 are not redundant even though they share the same action: each
-one exercises a different `return false` statement or a different combination
-of them, and a defect that drops one condition (for example an implementation
-that forgets the GPA check) would still pass R2 and R5 while failing R3.
+## Are the negative rules redundant?
 
-## Boundary values used with the table
+Several rules will share the same action. Argue whether they are still worth
+testing separately. Think about a defect that drops one of the conditions -
+which rules would still pass?
 
-The table says whether a condition holds, not which value makes it hold. The
-boundary values are tested separately:
+## Boundary values
+
+The table records whether a condition holds, not which value makes it hold.
+List the boundary values you tested separately and why you picked them.
 
 | Condition | Values tested | Why |
 | --- | --- | --- |
-| C2 | 1.99 / 2.00 / 2.01 against a 2.00 minimum | 2.00 is where `>=` differs from `>` |
-| C3 | zero prerequisites, one of one, one of two | the loop must accept an empty set and reject a partial match |
+| | | |
 
 ## Implementation
 
-The table is executed as a parameterized test:
-`Area2EligibilityTest.enrollmentDecisionTable`, one invocation per rule.
+Name the test that executes this table.

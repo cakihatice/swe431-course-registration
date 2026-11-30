@@ -55,19 +55,30 @@ src/main/java/com/swe431/registration/
         NotFoundException.java
 
 src/test/java/com/swe431/registration/
-    Area1ValidationTest.java    Area 1 (complete worked example)
-    Area2EligibilityTest.java   Area 2 + the enrollment decision table
+    Area1ValidationTest.java    Area 1
+    Area2EligibilityTest.java   Area 2
     Area3CapacityTest.java      Area 3
     Area4WithdrawalTest.java    Area 4
-    Area5WaitlistTest.java      Area 5 + the regression test
+    Area5WaitlistTest.java      Area 5
 
 docs/
-    test-design.md              what is tested and why
-    decision-table.md           enrollment decision table
-    basis-paths.md              control-flow graph and basis paths for enroll()
-    regression-test.md          the defect, the test, and the fix
-    contributions.md            per-member contribution record
+    junit-cheatsheet.md         JUnit 5 syntax reference
+    test-design.md              what is tested and why          (to fill in)
+    decision-table.md           enrollment decision table       (to fill in)
+    basis-paths.md              control-flow graph for enroll() (to fill in)
+    regression-test.md          the defect, test and fix        (to fill in)
+    contributions.md            per-member contribution record  (to fill in)
 ```
+
+## State of the project
+
+The system under test is finished: all five areas are implemented and the code
+compiles. The tests are not. Each test class contains one worked example that
+shows the shape of a test, and a list of the tests its owner still has to
+write. The documents in `docs/` are templates, except the cheat sheet.
+
+That is the work: designing the tests, justifying the inputs, and filling in
+the analysis documents.
 
 ## Business rules
 
@@ -90,5 +101,14 @@ docs/
 | 4 | Course withdrawal | `Area4WithdrawalTest` |
 | 5 | Waitlist and promotion | `Area5WaitlistTest` |
 
-Each test class has a `TODO` block at the bottom listing the tests its owner
-still has to write, with the suggested inputs and the reason each one matters.
+Each test class has a block at the bottom listing what its owner has to cover.
+It names the behaviour to test, not the inputs to use - choosing those is the
+assignment.
+
+Two deliverables sit inside a specific area:
+
+- the **control-flow graph and basis paths** belong to Area 3, because the
+  method they analyse is `enroll()`
+- the **regression test** belongs to Area 5
+
+Read `docs/junit-cheatsheet.md` first if you have not used JUnit 5 before.
