@@ -55,7 +55,7 @@ check is removed because another condition would still block eligibility.
 
 ## Boundary values
 
-`Area2EligibilityTest.minimumGpaBoundary` keeps the student active and SWE211
+`EligibilityTest.minimumGpaBoundary` keeps the student active and SWE211
 completed so that only GPA varies around SWE431's 2.00 minimum.
 
 | GPA | Expected eligibility | Why |
@@ -66,7 +66,7 @@ completed so that only GPA varies around SWE431's 2.00 minimum.
 
 ## Implementation
 
-`Area2EligibilityTest.eligibilityDecisionTable` runs one `@CsvSource` row per
+`EligibilityTest.eligibilityDecisionTable` runs one `@CsvSource` row per
 rule in R1–R8 order. It uses SWE431 with a 2.00 GPA minimum and SWE211 as its
 prerequisite. GPAs of 3.00 and 1.50 make C2 pass and fail, respectively; passing
 or omitting SWE211 controls C3.
