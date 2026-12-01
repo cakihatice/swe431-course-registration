@@ -8,7 +8,7 @@ asks for a brief record of each member's contribution.
 | 1 | | Student ID and course code validation | `Area1ValidationTest` | | |
 | 2 | | Enrollment eligibility and prerequisites | `Area2EligibilityTest` | | |
 | 3 | | Course capacity and duplicate enrollment | `Area3CapacityTest` | | |
-| 4 | | Course withdrawal | `Area4WithdrawalTest` | | |
+| 4 | Ebrar Sena Kılıçkaya | Course withdrawal | `Area4WithdrawalTest` | 6 new tests + 1 completed example | Documented all 7 test cases in `docs/test-design.md`. All 7 passed after merging into `main`. |
 | 5 | | Waitlist and promotion | `Area5WaitlistTest` | | |
 
 ## Shared deliverables
@@ -35,7 +35,7 @@ they designed and why they chose it. The full JUnit suite is run live.
 | 1 | | 3 |
 | 2 | | 3 |
 | 3 | | 3 |
-| 4 | | 3 |
+| 4 | `withdrawalIsRejectedInWeekEleven` | 3 |
 | 5 | | 3 |
 
 Leave the last minute for running `mvn test` in front of the class.
