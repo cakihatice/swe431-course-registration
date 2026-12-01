@@ -84,6 +84,22 @@ assertEquals(0, service.getStudent("20210001").getCurrentCredits());
         assertEquals(0, course.getEnrolledCount());
         assertEquals(0, service.getStudent("20210001").getCurrentCredits());
     }
+    @Test
+    @DisplayName("withdrawal by a student who never enrolled preserves course state")
+    void studentWhoNeverEnrolledCannotWithdraw() {
+        // A registered student with no enrollment should receive NOT_ENROLLED.
+        Student student = new Student("20210002", "Student Two", 3.00);
+        service.registerStudent(student);
+
+        WithdrawalResult result = service.withdraw("20210002", "SWE431");
+
+        assertEquals(WithdrawalResult.NOT_ENROLLED, result);
+        assertFalse(course.isEnrolled("20210002"));
+        assertEquals(true, course.isEnrolled("20210001"));
+        assertEquals(1, course.getEnrolledCount());
+        assertEquals(0, student.getCurrentCredits());
+        assertEquals(3, service.getStudent("20210001").getCurrentCredits());
+    }
     // ------------------------------------------------------------------
     // YOUR WORK - at least 4 more tests
     // ------------------------------------------------------------------
