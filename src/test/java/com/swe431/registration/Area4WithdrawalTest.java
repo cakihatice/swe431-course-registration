@@ -69,6 +69,21 @@ assertEquals(0, service.getStudent("20210001").getCurrentCredits());
         assertEquals(true, course.isEnrolled("20210001"));
         assertEquals(3, service.getStudent("20210001").getCurrentCredits());
     }
+    @Test
+    @DisplayName("a second withdrawal does not deduct credits again")
+    void secondWithdrawalDoesNotDeductCreditsAgain() {
+        // Repeat the same request after successfully removing the enrollment.
+        assertEquals(WithdrawalResult.WITHDRAWN,
+                service.withdraw("20210001", "SWE431"));
+        assertEquals(0, service.getStudent("20210001").getCurrentCredits());
+
+        WithdrawalResult result = service.withdraw("20210001", "SWE431");
+
+        assertEquals(WithdrawalResult.NOT_ENROLLED, result);
+        assertFalse(course.isEnrolled("20210001"));
+        assertEquals(0, course.getEnrolledCount());
+        assertEquals(0, service.getStudent("20210001").getCurrentCredits());
+    }
     // ------------------------------------------------------------------
     // YOUR WORK - at least 4 more tests
     // ------------------------------------------------------------------
