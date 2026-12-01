@@ -107,6 +107,29 @@ void withdrawalRejectsMalformedCourseCode() {
     assertThrows(ValidationException.class,
             () -> service.withdraw("20210001", "SWE"));
 }
+    @Test
+    @DisplayName("withdrawal preserves the position of a waitlisted student")
+    void waitlistedStudentCannotWithdraw() {
+        // Fill a one-seat course so the second student can only join the waitlist.
+        Course oneSeatCourse = new Course("SWE432", "Test Course", 3, 1);
+        service.addCourse(oneSeatCourse);
+
+        Student waitingStudent = new Student("20210002", "Student Two", 3.00);
+        service.registerStudent(waitingStudent);
+        service.enroll("20210001", "SWE432");
+        service.enroll("20210002", "SWE432");
+
+        assertEquals("20210002", oneSeatCourse.peekWaitlist());
+        assertFalse(oneSeatCourse.isEnrolled("20210002"));
+
+        WithdrawalResult result = service.withdraw("20210002", "SWE432");
+
+        assertEquals(WithdrawalResult.NOT_ENROLLED, result);
+        assertEquals("20210002", oneSeatCourse.peekWaitlist());
+        assertFalse(oneSeatCourse.isEnrolled("20210002"));
+        assertEquals(1, oneSeatCourse.getEnrolledCount());
+        assertEquals(0, waitingStudent.getCurrentCredits());
+    }
     // ------------------------------------------------------------------
     // YOUR WORK - at least 4 more tests
     // ------------------------------------------------------------------
