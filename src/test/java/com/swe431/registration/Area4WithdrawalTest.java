@@ -56,6 +56,19 @@ assertEquals(0, service.getStudent("20210001").getCurrentCredits());
         assertEquals(WithdrawalResult.WITHDRAWN, result);
         assertFalse(course.isEnrolled("20210001"));
     }
+    @Test
+    @DisplayName("withdrawal after the deadline preserves enrollment and credits")
+    void withdrawalIsRejectedInWeekEleven() {
+        // Week 11 is the first week after the withdrawal deadline.
+        service.setCurrentWeek(11);
+
+        WithdrawalResult result = service.withdraw("20210001", "SWE431");
+
+        assertEquals(WithdrawalResult.DEADLINE_PASSED, result);
+        assertEquals(1, course.getEnrolledCount());
+        assertEquals(true, course.isEnrolled("20210001"));
+        assertEquals(3, service.getStudent("20210001").getCurrentCredits());
+    }
     // ------------------------------------------------------------------
     // YOUR WORK - at least 4 more tests
     // ------------------------------------------------------------------
