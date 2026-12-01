@@ -45,7 +45,17 @@ class Area4WithdrawalTest {
     assertEquals(0, course.getEnrolledCount());
 assertEquals(0, service.getStudent("20210001").getCurrentCredits());
     }
+@Test
+    @DisplayName("withdrawal is accepted in the last allowed week")
+    void withdrawalIsAcceptedInWeekTen() {
+        // Week 10 is the deadline itself and must still be accepted.
+        service.setCurrentWeek(10);
 
+        WithdrawalResult result = service.withdraw("20210001", "SWE431");
+
+        assertEquals(WithdrawalResult.WITHDRAWN, result);
+        assertFalse(course.isEnrolled("20210001"));
+    }
     // ------------------------------------------------------------------
     // YOUR WORK - at least 4 more tests
     // ------------------------------------------------------------------
