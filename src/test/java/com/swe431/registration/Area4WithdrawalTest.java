@@ -1,5 +1,5 @@
 package com.swe431.registration;
-
+import com.swe431.registration.exception.ValidationException;
 import com.swe431.registration.model.Course;
 import com.swe431.registration.model.Student;
 import com.swe431.registration.model.WithdrawalResult;
@@ -9,7 +9,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-
+import static org.junit.jupiter.api.Assertions.assertThrows;
 /**
  * AREA 4 - Course withdrawal.
  *
@@ -100,6 +100,13 @@ assertEquals(0, service.getStudent("20210001").getCurrentCredits());
         assertEquals(0, student.getCurrentCredits());
         assertEquals(3, service.getStudent("20210001").getCurrentCredits());
     }
+    @Test
+@DisplayName("withdrawal rejects a malformed course code")
+void withdrawalRejectsMalformedCourseCode() {
+    // Use a valid student ID and omit the numeric part of the course code.
+    assertThrows(ValidationException.class,
+            () -> service.withdraw("20210001", "SWE"));
+}
     // ------------------------------------------------------------------
     // YOUR WORK - at least 4 more tests
     // ------------------------------------------------------------------
