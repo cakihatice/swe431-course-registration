@@ -42,6 +42,8 @@ class Area4WithdrawalTest {
 
         assertEquals(WithdrawalResult.WITHDRAWN, result);
         assertFalse(course.isEnrolled("20210001"));
+    assertEquals(0, course.getEnrolledCount());
+assertEquals(0, service.getStudent("20210001").getCurrentCredits());
     }
 
     // ------------------------------------------------------------------
