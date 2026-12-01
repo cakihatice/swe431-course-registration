@@ -45,9 +45,15 @@ Subtotal:
 
 | Test | Kinds | Invocations | Why this input |
 | --- | --- | --- | --- |
-| | | | |
+| `enrolledStudentCanWithdraw` | Valid, state change | 1 | Withdrawing the only enrolled student frees the seat and reduces the student's credit load from 3 to 0. |
+| `withdrawalIsAcceptedInWeekTen` | Boundary, valid | 1 | Week 10 is the last allowed week. The withdrawal succeeds and removes the enrollment. |
+| `withdrawalIsRejectedInWeekEleven` | Boundary, rejected | 1 | Week 11 is the first rejected week. The enrollment, enrolled count, and credit load are preserved. |
+| `secondWithdrawalDoesNotDeductCreditsAgain` | Repeated operation | 1 | The first request returns `WITHDRAWN`. The second returns `NOT_ENROLLED` and leaves the credit load at zero. |
+| `studentWhoNeverEnrolledCannotWithdraw` | Rejected, state preservation | 1 | A registered student with no enrollment receives `NOT_ENROLLED`. The other student's enrollment and credits are preserved. |
+| `withdrawalRejectsMalformedCourseCode` | Invalid input, exception | 1 | The student ID is valid, but `SWE` has no numeric part. The test expects `ValidationException`. |
+| `waitlistedStudentCannotWithdraw` | Waitlist, state preservation | 1 | A waitlist entry represents a request for a seat. The student receives `NOT_ENROLLED` and keeps their place in the queue. |
 
-Subtotal:
+Subtotal: 7
 
 ### Area 5 - Waitlist and promotion
 
