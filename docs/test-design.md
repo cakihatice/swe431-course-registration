@@ -19,11 +19,52 @@ Legend: **V** valid, **I** invalid, **B** boundary, **E** exception,
 
 ### Area 1 - Student ID and course code validation
 
+Rules under test (see `Validator`):
+
+- **Student ID:** exactly 8 characters, digits only, first digit not `0`
+- **Course code:** exactly 3 uppercase letters followed by exactly 3 digits
+
+Approach: for each rule, pick one representative from every equivalence class,
+then add the boundary values. Every input changes **one thing only** against a
+reference value, so a failing row can have exactly one cause.
+
 | Test | Kinds | Invocations | Why this input |
 | --- | --- | --- | --- |
-| | | | |
+| `acceptsWellFormedId` | V | 1 | `20210456` is the reference value every other case is compared against |
+| `firstDigitBoundary` | B, P | 2 | `0` is the only digit the rule rejects in that position and `1` the smallest it accepts, so the two sit on the boundary. They differ only in the first digit |
+| `lengthBoundary` | B, P | 3 | 7 / 8 / 9 characters. Off-by-one mistakes (`== 8` written as `>= 8`) only show up one step past the boundary |
+| `courseCodeFormat` | V, I, B, P | 6 | one letter short, one too many, one digit short, one too many, and a lowercase code. Each row is `SWE431` with one thing changed |
+| `rejectsNonDigitIds` | I, P | 3 | letter, space and hyphen inside an otherwise valid 8-digit ID |
+| `requireValidStudentIdThrows` | E | 1 | a malformed ID must never reach the enrollment logic, so the strict variant throws |
+| `strictVariantsAcceptValidInput` | V | 1 | an implementation that threw for every input would still pass the test above |
 
-Subtotal:
+**Subtotal: 17 invocations across 7 test methods.**
+
+#### Notes on the choices
+
+**Why boundary values and not arbitrary wrong ones.** `3` and `20` are also
+invalid lengths, and they belong to the same equivalence classes as `7` and `9`.
+If one representative is going to be picked from a class anyway, the one nearest
+the boundary is the better pick: it costs the same to write and it catches the
+off-by-one mistakes that far-away values cannot.
+
+**Why each input changes one thing only.** Holding everything else constant
+means a red test has a single possible cause. `swe431` is a poor input for the
+student-ID test precisely because it is wrong for two reasons at once - wrong
+length *and* wrong character type - so it would not tell us which rule failed.
+It belongs in the course-code test, where its length is correct and the only
+thing wrong with it is the letter case.
+
+**Why counts and types are tested separately.** Five of the tests vary a
+*count* - how many characters, letters or digits. `rejectsNonDigitIds` varies
+the *type* of character while holding the count at exactly 8. Without it, an
+implementation that only checked length would pass every other test in this
+class.
+
+**Why the exception tests come in pairs.** `assertThrows` alone proves only that
+the method can throw. A method that threw unconditionally would satisfy it. The
+`assertDoesNotThrow` test is what proves the method actually discriminates
+between valid and invalid input.
 
 ### Area 2 - Eligibility and prerequisites
 
