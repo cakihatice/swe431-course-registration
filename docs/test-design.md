@@ -78,9 +78,15 @@ Subtotal:
 
 | Test | Kinds | Invocations | Why this input |
 | --- | --- | --- | --- |
-| | | | |
+| `studentIsEnrolledWhenSeatsAreFree` | Valid (happy path) | 1 | Capacity is 2 with 0 seats taken; verifies baseline enrollment and seat count increment (covers P4). |
+| `lastSeatIsGiven` | Boundary (exactly full) | 1 | 2nd student takes the last free seat in a capacity-2 course; catches off-by-one comparison bugs (`>` vs `>=`) (covers P4). |
+| `studentBeyondCapacityGetsNoSeat` | Boundary (one step past capacity) | 1 | 3rd student attempts to enroll in a full course (capacity 2); verifies `WAITLISTED` result, seat count stays 2, and 0 credits are charged (covers P6). |
+| `duplicateEnrollmentIsRejected` | Invalid (duplicate) | 1 | Same student attempts to enroll twice; verifies `ALREADY_ENROLLED` is returned and only 1 seat is used (covers P1). |
+| `duplicateDoesNotChargeCreditsTwice` | Invalid (duplicate) | 1 | Ensures a rejected duplicate attempt does not add course credits again (credits remain 3, not 6) (covers P1). |
+| `duplicateOnFullCourseIsStillAlreadyEnrolled` | Invalid (duplicate), Boundary (full course) | 1 | Tests decision order (`D1` before `D4`); an already-enrolled student retrying on a full course must receive `ALREADY_ENROLLED` and not be waitlisted (covers P1). |
+| `duplicateDoesNotUseUpASeat` | Invalid (duplicate), Valid | 1 | Verifies a rejected duplicate does not consume the remaining free seat, allowing another student to enroll afterward (covers P1, then P4). |
 
-Subtotal:
+Subtotal: 7
 
 ### Area 4 - Course withdrawal
 
@@ -145,7 +151,7 @@ invocations or test methods, and record the answer here.
 | Parameterized test | |
 | Exception assertion | |
 | Enrollment decision table | |
-| Control-flow graph and basis paths | |
+| Control-flow graph and basis paths | `docs/basis-paths.md`|
 | Regression test | `Area5WaitlistTest.promotedStudentLeavesWaitlist`, write-up in `docs/regression-test.md` |
 
 ## What is deliberately not tested
