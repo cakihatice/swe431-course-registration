@@ -1,18 +1,42 @@
 # Test Design
 
-> **Owner: whole group.** This file is a template. Each member fills in their
-> own section. Delete this note when you are done.
-
 ## Strategy
 
-Describe, in your own words, the kinds of input the group decided to use and
-why. At minimum you should be able to explain what you mean by valid, invalid
-and boundary input, and why checking the system state after a call matters as
-much as checking the return value.
+Every area used the same four kinds of input.
+
+**Valid input** is one clean reference value that the rule must accept, for
+example the student ID `20210456`, a student with GPA 3.00 who passed the
+prerequisite. Most other cases are built by changing
+exactly one thing about this reference value, so a failing test has a single
+possible cause.
+
+**Invalid input** takes one representative from each class of wrong values: a
+letter inside an otherwise correct ID, a lowercase course code, an inactive
+student, a second enrollment in the same course. One representative is enough
+because every value in the same class goes through the same code path.
+
+**Boundary input** sits exactly on the edge of a rule, on both sides of it:
+7, 8 and 9 digits for an ID, GPA 1.99, 2.00 and 2.01, the last free seat and
+the first student beyond capacity, week 10 and week 11 for withdrawal.
+Off-by-one mistakes such as `<` written instead of `<=` only show up at these
+values, so a value far from the edge would not catch them.
+
+**Exceptions** are checked in pairs: `assertThrows` proves that bad input is
+rejected, and a matching valid-input test proves the method does not simply
+throw for everything.
+
+**Checking state, not only the return value.** Many operations change two
+things at once, for example promotion adds a student to the course *and*
+removes them from the waitlist, and a rejected duplicate enrollment must not
+charge credits again. A method can return the right enum while leaving the
+data wrong. That is why most tests also assert on the enrolled count, the
+waitlist, or the student's credits after the call. The regression test in
+Area 5 shows the cost of skipping this: with a real defect in place, every
+test that only checked the enrolled set still passed.
 
 ## Test inventory
 
-One table per area. Fill in your own.
+One table per area.
 
 Legend: **V** valid, **I** invalid, **B** boundary, **E** exception,
 **S** state change, **P** parameterized.
@@ -37,8 +61,9 @@ reference value, so a failing row can have exactly one cause.
 | `rejectsNonDigitIds` | I, P | 3 | letter, space and hyphen inside an otherwise valid 8-digit ID |
 | `requireValidStudentIdThrows` | E | 1 | a malformed ID must never reach the enrollment logic, so the strict variant throws |
 | `strictVariantsAcceptValidInput` | V | 1 | an implementation that threw for every input would still pass the test above |
+| `nullIsInvalidNotAnError` | I, P | 1 | a missing value must give a normal `false`, not a `NullPointerException`. Both validators are checked with `null` |
 
-**Subtotal: 17 invocations across 7 test methods.**
+**Subtotal: 18 invocations across 8 test methods.**
 
 #### Notes on the choices
 
@@ -68,11 +93,19 @@ between valid and invalid input.
 
 ### Area 2 - Eligibility and prerequisites
 
+Setup: SWE431 needs a GPA of 2.00 and the prerequisite SWE211. The full
+decision table is in `docs/decision-table.md`.
+
 | Test | Kinds | Invocations | Why this input |
 | --- | --- | --- | --- |
-| | | | |
+| `eligibleStudent` | V | 1 | Worked example. Active, GPA 3.00 and SWE211 passed, so every condition holds. |
+| `eligibilityDecisionTable` | V, I, P | 8 | One row per rule R1-R8 of the decision table. GPA is 3.00 or 1.50, far from 2.00, so these rows test the logic only. R2, R3 and R5 each break exactly one condition and prove that each check is needed. |
+| `minimumGpaBoundary` | B, P | 3 | GPA 1.99, 2.00 and 2.01 with everything else true. 2.00 must be accepted, which catches `<=` written instead of `<`. |
+| `eligibleWithoutPrerequisites` | V | 1 | A course with no prerequisites must accept a student with an empty course history. |
+| `rejectsStudentWithOnlyOnePrerequisite` | I, P | 2 | SWE431 is given two prerequisites and the student has passed only one, each one in turn. Catches a check that accepts any single match. |
+| `enrollRejectsStudentWithMissingPrerequisite` | I, S | 1 | Through `enroll()`: the result is `NOT_ELIGIBLE` and the student is not added to the course. |
 
-Subtotal:
+Subtotal: 16 invocations across 6 test methods.
 
 ### Area 3 - Capacity and duplicate enrollment
 
@@ -140,21 +173,45 @@ different conditions, so each one gets its own test.
 
 The assignment requires at least 20 invocations and at least 4 per member.
 
-Note on counting: JUnit reports each row of a `@ParameterizedTest` as a
-separate invocation. Ask the instructor whether the requirement counts
-invocations or test methods, and record the answer here.
+| Area | Test class | Test methods | Invocations |
+| --- | --- | --- | --- |
+| 1 | `Area1ValidationTest` | 8 | 18 |
+| 2 | `EligibilityTest` | 6 | 16 |
+| 3 | `Area3CapacityTest` | 7 | 7 |
+| 4 | `Area4WithdrawalTest` | 7 | 7 |
+| 5 | `Area5WaitlistTest` | 9 | 9 |
+| **Total** | | **37** | **57** |
+
+Every member wrote at least 4 tests besides the worked example, and all 57
+invocations pass with `mvn test`. JUnit reports each row of a
+`@ParameterizedTest` as a separate invocation, so the requirement is met
+whether it counts invocations (57) or test methods (37).
 
 ## Required elements and where they are
 
 | Requirement | Location |
 | --- | --- |
-| Parameterized test | |
-| Exception assertion | |
-| Enrollment decision table | |
+| Parameterized test | `Area1ValidationTest` (`firstDigitBoundary`, `lengthBoundary`, `courseCodeFormat`, `rejectsNonDigitIds`, `nullIsInvalidNotAnError`) and `EligibilityTest` (`eligibilityDecisionTable`, `minimumGpaBoundary`, `rejectsStudentWithOnlyOnePrerequisite`) |
+| Exception assertion | `Area1ValidationTest.requireValidStudentIdThrows`, `Area4WithdrawalTest.withdrawalRejectsMalformedCourseCode` |
+| Enrollment decision table | `docs/decision-table.md`, tested by `EligibilityTest.eligibilityDecisionTable` |
 | Control-flow graph and basis paths | `docs/basis-paths.md`|
 | Regression test | `Area5WaitlistTest.promotedStudentLeavesWaitlist`, write-up in `docs/regression-test.md` |
 
 ## What is deliberately not tested
 
-List anything the group decided to leave out, and say why. Being explicit about
-scope is part of a test design - it shows the gaps are deliberate.
+- **The model classes on their own** (`Course`, `Student`). They are simple
+  containers and are exercised through `RegistrationService` in every area.
+  Testing their getters separately would add tests without adding confidence.
+- **Unknown student or course codes.** No test calls `enroll()` or
+  `withdraw()` with a well-formed code that does not exist, so
+  `NotFoundException` is never thrown. JaCoCo shows this as the one uncovered
+  class.
+- **The credit limit (basis path P3) and an already-waitlisted student
+  enrolling again (basis path P5).** Both paths are feasible, but no test
+  reaches `CREDIT_LIMIT_EXCEEDED` or `ALREADY_WAITLISTED` yet. They are the
+  next tests to add.
+- **Several courses per student.** Every test uses one course, so a credit
+  load built from several different courses is only covered indirectly.
+- **Concurrency, persistence and a user interface.** The system keeps
+  everything in memory, is used from one thread and has no UI, so these are
+  out of scope.
