@@ -17,23 +17,12 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 /**
  * AREA 1 - Student ID and course code validation.
  *
- * <p>Owner: ______________________</p>
+ * <p>Owner: Hatice Çakı </p>
  *
- * <p>Class under test: {@link Validator}.</p>
- *
- * <p>The rules are written in the Javadoc of {@code Validator}. Read them there
- * before you write anything - the whole point of this area is to decide which
- * inputs actually prove that the rules are implemented correctly.</p>
- *
- * <p>See {@code docs/junit-cheatsheet.md} for the JUnit 5 syntax you will need.</p>
  */
 @DisplayName("Area 1 - Student ID and course code validation")
 class Area1ValidationTest {
 
-    /**
-     * Worked example, so you can see the shape of a test. Everything else in
-     * this class is yours to write.
-     */
     @Test
     @DisplayName("accepts a well-formed student ID")
     void acceptsWellFormedId() {
@@ -58,7 +47,8 @@ class Area1ValidationTest {
     // WHY: the rule fixes the length at exactly 8, and off-by-one mistakes
     // (== 8 written as >= 8) only show up one step past the boundary, so the
     // decisive values are 7, 8 and 9. All three start with 1 and contain only
-    // digits, so nothing but the length is being measured.
+    // All three start with a non-zero digit and contain only digits, so nothing
+    // but the length is being measured.
     @ParameterizedTest(name = "length {1} -> {2}")
     @CsvSource({
     	"2205133, 7, false",
@@ -73,8 +63,9 @@ class Area1ValidationTest {
     
     // WHY: the code has two halves with a fixed length each, so the boundary
     // logic is applied twice: one letter short, one letter too many, one digit
-    // short, one digit too many. Every row is derived from SWE431 by changing
-    // one thing only, so a failure points at a single clause of the rule.
+    // short, one digit too many, plus a lowercase code that has the right counts
+    // but the wrong case. Every row is derived from SWE431 by changing one thing
+    // only, so a failure points at a single clause of the rule.
     @ParameterizedTest(name = "\"{0}\" -> {1}")
     @CsvSource({
             "SWE431, true",
@@ -88,6 +79,7 @@ class Area1ValidationTest {
     void courseCodeFormat(String code, boolean expected) {
         assertEquals(expected, Validator.isValidCourseCode(code));
     }
+    
     // WHY: a malformed ID must never reach the enrollment logic, so the strict
     // variant reports failure by throwing. The second test is not optional: an
     // implementation that threw for every input would still pass the first one,
@@ -110,7 +102,13 @@ class Area1ValidationTest {
         assertDoesNotThrow(() -> Validator.requireValidCourseCode("SWE431"));
     }
     
-    // WHY: 
+    // WHY: every other test in this class varies a COUNT - how many characters,
+    // how many letters, how many digits. None of them varies the TYPE of
+    // character, so that class of input was untested. All three values here are
+    // exactly 8 characters and start with a non-zero digit, so length and
+    // first-digit are held constant and the only thing under test is whether
+    // the rule really accepts digits and nothing else. The three cover a letter,
+    // a space and a separator - the mistakes a student actually makes.
     @ParameterizedTest(name = "rejects \"{0}\"")
     @ValueSource(strings = { "2021045A", "2021 456", "2021-456" })
     @DisplayName("rejects IDs of the right length that are not purely digits")
@@ -128,29 +126,5 @@ class Area1ValidationTest {
         assertFalse(Validator.isValidStudentId(value));
         assertFalse(Validator.isValidCourseCode(value));
     }
-    // ------------------------------------------------------------------
-    // YOUR WORK - at least 4 more tests
-    // ------------------------------------------------------------------
-    //
-    //  1. The length rule. The rule fixes an exact length. Decide which lengths
-    //     are worth trying and why those and not others.
-    //
-    //  2. The first-digit rule. There is exactly one digit the rule rejects in
-    //     that position. Which inputs prove that it is handled correctly?
-    //
-    //  3. Inputs that are the right length but still wrong. Think about what a
-    //     student might actually type by mistake.
-    //
-    //  4. The course code format. Two halves, each with a fixed length. What
-    //     breaks if someone writes the regular expression carelessly?
-    //
-    //  5. requireValidStudentId and requireValidCourseCode report failure by
-    //     throwing instead of returning false. Test both the failing case and
-    //     the passing case - one without the other is not enough.
-    //
-    // At least one test in the project must be a @ParameterizedTest and at
-    // least one must use assertThrows. This area is the easiest place for both.
-    //
-    // For every test, write a short comment saying WHY you chose that input.
-    // You will be asked this in the presentation.
+    
 }
