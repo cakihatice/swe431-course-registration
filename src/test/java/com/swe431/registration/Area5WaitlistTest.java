@@ -87,6 +87,17 @@ class Area5WaitlistTest {
         assertEquals(1, course.getEnrolledCount());
     }
 
+    // WHY: a seat is free but nobody is waiting, so the method must just
+    // return false - no exception, no endless loop.
+    @Test
+    @DisplayName("an empty waitlist promotes nobody")
+    void emptyWaitlistPromotesNobody() {
+        service.withdraw("20210001", "SWE431");   // seat is free, nobody waits
+
+        assertFalse(service.promoteFromWaitlist("SWE431"));
+        assertEquals(0, course.getEnrolledCount());
+    }
+
     // WHY: 02 is first in line but inactive, so the seat must go to 03.
     // The timeout stops the test if the loop gets stuck on 02.
     @Test
@@ -101,6 +112,28 @@ class Area5WaitlistTest {
 
         assertTrue(course.isEnrolled("20210003"));
         assertFalse(course.isEnrolled("20210002"));
+    }
+
+    // WHY: a student who is on the waitlist can leave it, and leaving
+    // must really remove them (true + no longer waiting).
+    @Test
+    @DisplayName("leaveWaitlist removes a student who is on the list")
+    void leaveWaitlistRemovesWaitingStudent() {
+        service.enroll("20210002", "SWE431");
+
+        assertTrue(service.leaveWaitlist("20210002", "SWE431"));
+        assertFalse(course.isWaitlisted("20210002"));
+    }
+
+    // WHY: 03 never joined the list, so the answer is false and the
+    // student who is really waiting (02) must not be touched.
+    @Test
+    @DisplayName("leaveWaitlist returns false for a student who is not on the list")
+    void leaveWaitlistIgnoresStudentNotOnList() {
+        service.enroll("20210002", "SWE431");
+
+        assertFalse(service.leaveWaitlist("20210003", "SWE431"));
+        assertTrue(course.isWaitlisted("20210002"));
     }
 
     // REGRESSION TEST - see docs/regression-test.md

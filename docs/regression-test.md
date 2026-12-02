@@ -43,7 +43,7 @@ only checks "did the student get into the course?" passes. Promotion changes
 two collections (the enrolled set and the waitlist), and the defect is only
 visible in the second one.
 
-We ran the suite with the defect in place. Four of the six tests in
+We ran the suite with the defect in place. Seven of the nine tests in
 `Area5WaitlistTest` still passed. The only other failure was
 `ineligibleCandidateIsSkipped`, and it failed with a timeout, which shows that
 something is wrong but not what. No test pointed at the actual cause until we
@@ -81,17 +81,17 @@ Failure output:
 ```
 $ mvn test -Dtest=Area5WaitlistTest
 [ERROR] Failures:
-[ERROR]   Area5WaitlistTest.promotedStudentLeavesWaitlist:119 a promoted student must not stay on the waitlist ==> expected: <false> but was: <true>
+[ERROR]   Area5WaitlistTest.promotedStudentLeavesWaitlist:152 a promoted student must not stay on the waitlist ==> expected: <false> but was: <true>
 [ERROR] Errors:
 [ERROR]   Area5WaitlistTest.ineligibleCandidateIsSkipped ? Timeout ineligibleCandidateIsSkipped() timed out after 2 seconds
-[ERROR] Tests run: 6, Failures: 1, Errors: 1, Skipped: 0
+[ERROR] Tests run: 9, Failures: 1, Errors: 1, Skipped: 0
 [INFO] BUILD FAILURE
 ```
 
 After restoring the line:
 
 ```
-[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0
 [INFO] BUILD SUCCESS
 ```
 

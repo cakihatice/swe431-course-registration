@@ -9,7 +9,7 @@ asks for a brief record of each member's contribution.
 | 2 | | Enrollment eligibility and prerequisites | `Area2EligibilityTest` | | |
 | 3 | | Course capacity and duplicate enrollment | `Area3CapacityTest` | | |
 | 4 | Ebrar Sena Kılıçkaya | Course withdrawal | `Area4WithdrawalTest` | 6 new tests + 1 completed example | Documented all 7 test cases in `docs/test-design.md`. All 7 passed after merging into `main`. |
-| 5 | Ömer Faruk Soylu | Waitlist and promotion | `Area5WaitlistTest` | 4 new tests + 1 regression test (`promotedStudentLeavesWaitlist`) | Wrote `docs/regression-test.md` (defect, failing run, fix). All 6 tests in `Area5WaitlistTest` pass. |
+| 5 | Ömer Faruk Soylu | Waitlist and promotion | `Area5WaitlistTest` | 7 new tests + 1 regression test (`promotedStudentLeavesWaitlist`) | Wrote `docs/regression-test.md` (defect, failing run, fix) and the Area 5 section of `docs/test-design.md`. All 9 tests in `Area5WaitlistTest` pass. |
 
 ## Shared deliverables
 

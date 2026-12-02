@@ -98,11 +98,37 @@ Subtotal: 7
 
 ### Area 5 - Waitlist and promotion
 
+Setup for every test: SWE431 has a single seat, four active students with GPA
+3.00 are registered, and student 20210001 holds the seat. One seat keeps the
+course full from the start, so a single withdrawal is enough to trigger a
+promotion.
+
 | Test | Kinds | Invocations | Why this input |
 | --- | --- | --- | --- |
-| | | | |
+| `studentIsWaitlistedWhenCourseIsFull` | V, S | 1 | Worked example. A student meeting a full course gets `WAITLISTED` and is really on the list. |
+| `waitlistIsFirstInFirstOut` | V, S | 1 | 02 joins before 03. After one withdrawal 02 must hold the seat and 03 must not. An unordered collection could pick 03, so this test catches a queue replaced by a set. |
+| `promotedStudentReceivesCredits` | S | 1 | `enroll()` adds the course credits on success. Promotion must do the same, so 02's credits go from 0 to 3. |
+| `fullCoursePromotesNobody` | B, S | 1 | People are waiting but no seat is free. The method returns `false` and the enrolled count stays at 1. |
+| `emptyWaitlistPromotesNobody` | B, S | 1 | The opposite case: a seat is free but nobody is waiting. The method returns `false` without throwing or looping. |
+| `ineligibleCandidateIsSkipped` | S | 1 | 02 is first in line but becomes inactive while waiting. The seat goes to 03. A 2-second timeout makes the test fail instead of hanging if the loop gets stuck on 02. |
+| `leaveWaitlistRemovesWaitingStudent` | V, S | 1 | 02 is on the list. `leaveWaitlist` returns `true` and 02 is really gone. |
+| `leaveWaitlistIgnoresStudentNotOnList` | I, S | 1 | 03 never joined. `leaveWaitlist` returns `false` and 02, who is waiting, is not touched. |
+| `promotedStudentLeavesWaitlist` | S, regression | 1 | A promoted student must leave the waitlist. Checking `isEnrolled` alone would miss a forgotten removal. See `docs/regression-test.md`. |
 
-Subtotal:
+Subtotal: 9
+
+#### Notes on the choices
+
+**Why state is checked, not only return values.** Promotion changes two
+collections at once: it adds the student to the course and removes them from
+the waitlist. Most tests here therefore check the course state after the call
+(`isEnrolled`, `isWaitlisted`, `getEnrolledCount`, credits) and not only what
+the method returned. The regression test shows why: with the removal line
+deleted, the return values and the enrolled set still looked correct.
+
+**Why both "nothing happens" cases.** An empty waitlist and a full course are
+the two ways promotion can have nothing to do. They exit the method through
+different conditions, so each one gets its own test.
 
 ### Total
 
@@ -120,7 +146,7 @@ invocations or test methods, and record the answer here.
 | Exception assertion | |
 | Enrollment decision table | |
 | Control-flow graph and basis paths | |
-| Regression test | |
+| Regression test | `Area5WaitlistTest.promotedStudentLeavesWaitlist`, write-up in `docs/regression-test.md` |
 
 ## What is deliberately not tested
 
