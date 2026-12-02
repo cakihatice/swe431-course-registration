@@ -46,7 +46,7 @@ class Area1ValidationTest {
     
     // WHY: the rule fixes the length at exactly 8, and off-by-one mistakes
     // (== 8 written as >= 8) only show up one step past the boundary, so the
-    // decisive values are 7, 8 and 9. All three start with 1 and contain only
+    // decisive values are 7, 8 and 9. 
     // All three start with a non-zero digit and contain only digits, so nothing
     // but the length is being measured.
     @ParameterizedTest(name = "length {1} -> {2}")

@@ -1,0 +1,268 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="tr"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>RegistrationService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">SWE431 Course Registration System</a> &gt; <a href="index.source.html" class="el_package">com.swe431.registration</a> &gt; <span class="el_source">RegistrationService.java</span></div><h1>RegistrationService.java</h1><pre class="source lang-java linenums">package com.swe431.registration;
+
+import com.swe431.registration.exception.NotFoundException;
+import com.swe431.registration.model.Course;
+import com.swe431.registration.model.EnrollmentResult;
+import com.swe431.registration.model.Student;
+import com.swe431.registration.model.WithdrawalResult;
+
+import java.util.HashMap;
+import java.util.Map;
+
+/**
+ * Core of the course registration system.
+ *
+ * &lt;p&gt;Area map:&lt;/p&gt;
+ * &lt;ul&gt;
+ *   &lt;li&gt;Area 1 - {@link Validator} (separate class)&lt;/li&gt;
+ *   &lt;li&gt;Area 2 - {@link #isEligible(Student, Course)}&lt;/li&gt;
+ *   &lt;li&gt;Area 3 - capacity and duplicate branches of {@link #enroll(String, String)}&lt;/li&gt;
+ *   &lt;li&gt;Area 4 - {@link #withdraw(String, String)}&lt;/li&gt;
+ *   &lt;li&gt;Area 5 - {@link #promoteFromWaitlist(String)}&lt;/li&gt;
+ * &lt;/ul&gt;
+ */
+<span class="fc" id="L24">public class RegistrationService {</span>
+
+    /** Maximum credits a student may carry in one semester. */
+    public static final int MAX_CREDITS_PER_SEMESTER = 21;
+
+    /** Last week in which a withdrawal is accepted. Week 11 is already too late. */
+    public static final int WITHDRAWAL_DEADLINE_WEEK = 10;
+
+<span class="fc" id="L32">    private final Map&lt;String, Student&gt; students = new HashMap&lt;&gt;();</span>
+<span class="fc" id="L33">    private final Map&lt;String, Course&gt; courses = new HashMap&lt;&gt;();</span>
+
+    /** Current week of the semester. Drives the withdrawal deadline check. */
+<span class="fc" id="L36">    private int currentWeek = 1;</span>
+
+    // ------------------------------------------------------------------
+    // Setup
+    // ------------------------------------------------------------------
+
+    public void registerStudent(Student student) {
+<span class="fc" id="L43">        students.put(student.getId(), student);</span>
+<span class="fc" id="L44">    }</span>
+
+    public void addCourse(Course course) {
+<span class="fc" id="L47">        courses.put(course.getCode(), course);</span>
+<span class="fc" id="L48">    }</span>
+
+    public Student getStudent(String studentId) {
+<span class="fc" id="L51">        return students.get(studentId);</span>
+    }
+
+    public Course getCourse(String courseCode) {
+<span class="nc" id="L55">        return courses.get(courseCode);</span>
+    }
+
+    public int getCurrentWeek() {
+<span class="nc" id="L59">        return currentWeek;</span>
+    }
+
+    public void setCurrentWeek(int currentWeek) {
+<span class="fc" id="L63">        this.currentWeek = currentWeek;</span>
+<span class="fc" id="L64">    }</span>
+
+    private Student findStudent(String studentId) {
+<span class="fc" id="L67">        Student student = students.get(studentId);</span>
+<span class="pc bpc" id="L68" title="1 of 2 branches missed.">        if (student == null) {</span>
+<span class="nc" id="L69">            throw new NotFoundException(&quot;No such student: &quot; + studentId);</span>
+        }
+<span class="fc" id="L71">        return student;</span>
+    }
+
+    private Course findCourse(String courseCode) {
+<span class="fc" id="L75">        Course course = courses.get(courseCode);</span>
+<span class="pc bpc" id="L76" title="1 of 2 branches missed.">        if (course == null) {</span>
+<span class="nc" id="L77">            throw new NotFoundException(&quot;No such course: &quot; + courseCode);</span>
+        }
+<span class="fc" id="L79">        return course;</span>
+    }
+
+    // ------------------------------------------------------------------
+    // AREA 2 - Enrollment eligibility and prerequisites
+    // ------------------------------------------------------------------
+
+    /**
+     * Decides whether a student may take a course.
+     *
+     * &lt;p&gt;Three conditions, all of which must hold:&lt;/p&gt;
+     * &lt;ol&gt;
+     *   &lt;li&gt;the student record is active&lt;/li&gt;
+     *   &lt;li&gt;GPA is greater than or equal to the course minimum&lt;/li&gt;
+     *   &lt;li&gt;every prerequisite of the course has been completed&lt;/li&gt;
+     * &lt;/ol&gt;
+     *
+     * &lt;p&gt;This method is the subject of the enrollment decision table in
+     * {@code docs/decision-table.md}.&lt;/p&gt;
+     */
+    public boolean isEligible(Student student, Course course) {
+<span class="fc bfc" id="L100" title="All 2 branches covered.">        if (!student.isActive()) {</span>
+<span class="fc" id="L101">            return false;</span>
+        }
+<span class="fc bfc" id="L103" title="All 2 branches covered.">        if (student.getGpa() &lt; course.getMinGpa()) {</span>
+<span class="fc" id="L104">            return false;</span>
+        }
+<span class="fc bfc" id="L106" title="All 2 branches covered.">        for (String prerequisite : course.getPrerequisites()) {</span>
+<span class="fc bfc" id="L107" title="All 2 branches covered.">            if (!student.hasCompleted(prerequisite)) {</span>
+<span class="fc" id="L108">                return false;</span>
+            }
+<span class="fc" id="L110">        }</span>
+<span class="fc" id="L111">        return true;</span>
+    }
+
+    // ------------------------------------------------------------------
+    // AREA 3 - Course capacity and duplicate enrollment
+    // ------------------------------------------------------------------
+
+    /**
+     * Attempts to enroll a student in a course.
+     *
+     * &lt;p&gt;This is the method used for the control-flow graph and the basis path
+     * analysis in {@code docs/basis-paths.md}. The decision points are marked
+     * D1..D5 in the comments below. Do not renumber them without updating that
+     * document.&lt;/p&gt;
+     *
+     * @throws com.swe431.registration.exception.ValidationException if either
+     *         identifier is malformed
+     * @throws NotFoundException if the student or the course is unknown
+     */
+    public EnrollmentResult enroll(String studentId, String courseCode) {
+<span class="fc" id="L131">        Validator.requireValidStudentId(studentId);</span>
+<span class="fc" id="L132">        Validator.requireValidCourseCode(courseCode);</span>
+
+<span class="fc" id="L134">        Student student = findStudent(studentId);</span>
+<span class="fc" id="L135">        Course course = findCourse(courseCode);</span>
+
+        // D1 - duplicate enrollment
+<span class="fc bfc" id="L138" title="All 2 branches covered.">        if (course.isEnrolled(studentId)) {</span>
+<span class="fc" id="L139">            return EnrollmentResult.ALREADY_ENROLLED;</span>
+        }
+
+        // D2 - eligibility and prerequisites
+<span class="fc bfc" id="L143" title="All 2 branches covered.">        if (!isEligible(student, course)) {</span>
+<span class="fc" id="L144">            return EnrollmentResult.NOT_ELIGIBLE;</span>
+        }
+
+        // D3 - credit limit
+<span class="pc bpc" id="L148" title="1 of 2 branches missed.">        if (student.getCurrentCredits() + course.getCredits() &gt; MAX_CREDITS_PER_SEMESTER) {</span>
+<span class="nc" id="L149">            return EnrollmentResult.CREDIT_LIMIT_EXCEEDED;</span>
+        }
+
+        // D4 - capacity
+<span class="fc bfc" id="L153" title="All 2 branches covered.">        if (course.isFull()) {</span>
+            // D5 - already waiting for a seat
+<span class="pc bpc" id="L155" title="1 of 2 branches missed.">            if (course.isWaitlisted(studentId)) {</span>
+<span class="nc" id="L156">                return EnrollmentResult.ALREADY_WAITLISTED;</span>
+            }
+<span class="fc" id="L158">            course.addToWaitlist(studentId);</span>
+<span class="fc" id="L159">            return EnrollmentResult.WAITLISTED;</span>
+        }
+
+<span class="fc" id="L162">        course.addStudent(studentId);</span>
+<span class="fc" id="L163">        student.addCredits(course.getCredits());</span>
+<span class="fc" id="L164">        return EnrollmentResult.ENROLLED;</span>
+    }
+
+    // ------------------------------------------------------------------
+    // AREA 4 - Course withdrawal
+    // ------------------------------------------------------------------
+
+    /**
+     * Removes a student from a course and releases the credits.
+     *
+     * &lt;p&gt;Check order matters and is deliberate: a student who was never
+     * enrolled gets NOT_ENROLLED even after the deadline, because the deadline
+     * only restricts a withdrawal that would otherwise be possible.&lt;/p&gt;
+     *
+     * &lt;p&gt;When the withdrawal succeeds a seat opens, so the first eligible
+     * student on the waitlist is promoted immediately (Area 5).&lt;/p&gt;
+     */
+    public WithdrawalResult withdraw(String studentId, String courseCode) {
+<span class="fc" id="L182">        Validator.requireValidStudentId(studentId);</span>
+<span class="fc" id="L183">        Validator.requireValidCourseCode(courseCode);</span>
+
+<span class="fc" id="L185">        Student student = findStudent(studentId);</span>
+<span class="fc" id="L186">        Course course = findCourse(courseCode);</span>
+
+<span class="fc bfc" id="L188" title="All 2 branches covered.">        if (!course.isEnrolled(studentId)) {</span>
+<span class="fc" id="L189">            return WithdrawalResult.NOT_ENROLLED;</span>
+        }
+
+<span class="fc bfc" id="L192" title="All 2 branches covered.">        if (currentWeek &gt; WITHDRAWAL_DEADLINE_WEEK) {</span>
+<span class="fc" id="L193">            return WithdrawalResult.DEADLINE_PASSED;</span>
+        }
+
+<span class="fc" id="L196">        course.removeStudent(studentId);</span>
+<span class="fc" id="L197">        student.removeCredits(course.getCredits());</span>
+
+<span class="fc" id="L199">        promoteFromWaitlist(courseCode);</span>
+
+<span class="fc" id="L201">        return WithdrawalResult.WITHDRAWN;</span>
+    }
+
+    // ------------------------------------------------------------------
+    // AREA 5 - Waitlist and promotion
+    // ------------------------------------------------------------------
+
+    /**
+     * Promotes the first student on the waitlist who can actually take the seat.
+     *
+     * &lt;p&gt;Rules:&lt;/p&gt;
+     * &lt;ul&gt;
+     *   &lt;li&gt;the waitlist is first-in first-out&lt;/li&gt;
+     *   &lt;li&gt;a student at the head who is no longer eligible, or who would go
+     *       over the credit limit, is removed from the waitlist and skipped;
+     *       the next student is then considered&lt;/li&gt;
+     *   &lt;li&gt;nothing happens when the course is full or the waitlist is empty&lt;/li&gt;
+     * &lt;/ul&gt;
+     *
+     * @return true when a student was promoted
+     */
+    public boolean promoteFromWaitlist(String courseCode) {
+<span class="fc" id="L223">        Course course = findCourse(courseCode);</span>
+
+<span class="fc bfc" id="L225" title="All 2 branches covered.">        while (!course.getWaitlist().isEmpty()) {</span>
+<span class="fc bfc" id="L226" title="All 2 branches covered.">            if (course.isFull()) {</span>
+<span class="fc" id="L227">                return false;</span>
+            }
+
+<span class="fc" id="L230">            String candidateId = course.peekWaitlist();</span>
+<span class="fc" id="L231">            Student candidate = students.get(candidateId);</span>
+
+            // The candidate leaves the queue whether or not the seat is taken.
+<span class="fc" id="L234">            course.removeFromWaitlist(candidateId);</span>
+
+<span class="pc bpc" id="L236" title="1 of 4 branches missed.">            if (candidate == null || !isEligible(candidate, course)) {</span>
+<span class="fc" id="L237">                continue;</span>
+            }
+<span class="pc bpc" id="L239" title="1 of 2 branches missed.">            if (candidate.getCurrentCredits() + course.getCredits() &gt; MAX_CREDITS_PER_SEMESTER) {</span>
+<span class="nc" id="L240">                continue;</span>
+            }
+
+<span class="fc" id="L243">            course.addStudent(candidateId);</span>
+<span class="fc" id="L244">            candidate.addCredits(course.getCredits());</span>
+<span class="fc" id="L245">            return true;</span>
+        }
+
+<span class="fc" id="L248">        return false;</span>
+    }
+
+    /**
+     * Removes a student from a waitlist without touching their enrollments.
+     *
+     * @return true when the student was actually on the waitlist
+     */
+    public boolean leaveWaitlist(String studentId, String courseCode) {
+<span class="fc" id="L257">        Validator.requireValidStudentId(studentId);</span>
+<span class="fc" id="L258">        Validator.requireValidCourseCode(courseCode);</span>
+
+<span class="fc" id="L260">        Course course = findCourse(courseCode);</span>
+<span class="fc bfc" id="L261" title="All 2 branches covered.">        if (!course.isWaitlisted(studentId)) {</span>
+<span class="fc" id="L262">            return false;</span>
+        }
+<span class="fc" id="L264">        course.removeFromWaitlist(studentId);</span>
+<span class="fc" id="L265">        return true;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

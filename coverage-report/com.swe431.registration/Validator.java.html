@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="tr"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Validator.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">SWE431 Course Registration System</a> &gt; <a href="index.source.html" class="el_package">com.swe431.registration</a> &gt; <span class="el_source">Validator.java</span></div><h1>Validator.java</h1><pre class="source lang-java linenums">package com.swe431.registration;
+
+import com.swe431.registration.exception.ValidationException;
+
+/**
+ * Format rules for student IDs and course codes.
+ *
+ * &lt;p&gt;AREA 1 - Student ID and course code validation.&lt;/p&gt;
+ *
+ * &lt;h2&gt;Student ID rule&lt;/h2&gt;
+ * &lt;ul&gt;
+ *   &lt;li&gt;exactly 8 characters&lt;/li&gt;
+ *   &lt;li&gt;digits only&lt;/li&gt;
+ *   &lt;li&gt;first digit must not be '0'&lt;/li&gt;
+ * &lt;/ul&gt;
+ * Example of a valid ID: {@code 20210456}
+ *
+ * &lt;h2&gt;Course code rule&lt;/h2&gt;
+ * &lt;ul&gt;
+ *   &lt;li&gt;exactly 3 uppercase letters (A-Z)&lt;/li&gt;
+ *   &lt;li&gt;followed by exactly 3 digits&lt;/li&gt;
+ *   &lt;li&gt;total length is therefore exactly 6&lt;/li&gt;
+ * &lt;/ul&gt;
+ * Example of a valid code: {@code SWE431}
+ */
+public final class Validator {
+
+    public static final int STUDENT_ID_LENGTH = 8;
+    public static final int COURSE_CODE_LENGTH = 6;
+
+    private static final String STUDENT_ID_PATTERN = &quot;[1-9][0-9]{7}&quot;;
+    private static final String COURSE_CODE_PATTERN = &quot;[A-Z]{3}[0-9]{3}&quot;;
+
+    private Validator() {
+        // utility class, not meant to be instantiated
+    }
+
+    /**
+     * @return true when the student ID matches the rule above.
+     *         A null or blank ID is invalid, not an error.
+     */
+    public static boolean isValidStudentId(String studentId) {
+<span class="fc bfc" id="L43" title="All 2 branches covered.">        if (studentId == null) {</span>
+<span class="fc" id="L44">            return false;</span>
+        }
+<span class="fc" id="L46">        return studentId.matches(STUDENT_ID_PATTERN);</span>
+    }
+
+    /**
+     * @return true when the course code matches the rule above.
+     *         A null code is invalid, not an error.
+     */
+    public static boolean isValidCourseCode(String courseCode) {
+<span class="fc bfc" id="L54" title="All 2 branches covered.">        if (courseCode == null) {</span>
+<span class="fc" id="L55">            return false;</span>
+        }
+<span class="fc" id="L57">        return courseCode.matches(COURSE_CODE_PATTERN);</span>
+    }
+
+    /**
+     * Same rule as {@link #isValidStudentId(String)} but reports failure as an
+     * exception. Used by RegistrationService so that a malformed ID can never
+     * reach the enrollment logic.
+     *
+     * @throws ValidationException when the ID is malformed
+     */
+    public static void requireValidStudentId(String studentId) {
+<span class="fc bfc" id="L68" title="All 2 branches covered.">        if (!isValidStudentId(studentId)) {</span>
+<span class="fc" id="L69">            throw new ValidationException(&quot;Invalid student ID: &quot; + studentId);</span>
+        }
+<span class="fc" id="L71">    }</span>
+
+    /**
+     * @throws ValidationException when the course code is malformed
+     */
+    public static void requireValidCourseCode(String courseCode) {
+<span class="fc bfc" id="L77" title="All 2 branches covered.">        if (!isValidCourseCode(courseCode)) {</span>
+<span class="fc" id="L78">            throw new ValidationException(&quot;Invalid course code: &quot; + courseCode);</span>
+        }
+<span class="fc" id="L80">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

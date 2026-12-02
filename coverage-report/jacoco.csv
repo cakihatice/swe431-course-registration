@@ -1,0 +1,9 @@
+GROUP,PACKAGE,CLASS,INSTRUCTION_MISSED,INSTRUCTION_COVERED,BRANCH_MISSED,BRANCH_COVERED,LINE_MISSED,LINE_COVERED,COMPLEXITY_MISSED,COMPLEXITY_COVERED,METHOD_MISSED,METHOD_COVERED
+SWE431 Course Registration System,com.swe431.registration.model,EnrollmentResult,0,39,0,0,0,7,0,1,0,1
+SWE431 Course Registration System,com.swe431.registration.model,WithdrawalResult,0,21,0,0,0,4,0,1,0,1
+SWE431 Course Registration System,com.swe431.registration.model,Course,20,133,1,3,4,34,4,20,3,19
+SWE431 Course Registration System,com.swe431.registration.model,Student,17,63,0,0,3,20,3,10,3,10
+SWE431 Course Registration System,com.swe431.registration,Validator,0,36,0,8,0,12,0,8,0,4
+SWE431 Course Registration System,com.swe431.registration,RegistrationService,26,255,6,32,7,75,8,25,2,12
+SWE431 Course Registration System,com.swe431.registration.exception,ValidationException,0,4,0,0,0,2,0,1,0,1
+SWE431 Course Registration System,com.swe431.registration.exception,NotFoundException,4,0,0,0,2,0,1,0,1,0
