@@ -5,15 +5,18 @@ import com.swe431.registration.model.EnrollmentResult;
 import com.swe431.registration.model.Student;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Timeout;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * AREA 5 - Waitlist and promotion.
  *
- * <p>Owner: ______________________</p>
+ * <p>Owner: Ömer Faruk Soylu </p>
  *
  * <p>Method under test:
  * {@link RegistrationService#promoteFromWaitlist(String)}. Read it first. It
@@ -49,47 +52,71 @@ class Area5WaitlistTest {
         assertTrue(course.isWaitlisted("20210002"));
     }
 
-    // ------------------------------------------------------------------
-    // YOUR WORK - at least 4 more tests
-    // ------------------------------------------------------------------
-    //
-    //  1. The waitlist is a queue, not a bag. Design a test that would fail if
-    //     someone replaced it with an unordered collection.
-    //
-    //  2. When a seat opens, promotion happens. Check what a promoted student
-    //     gains besides the seat itself - look at what enroll() does on success
-    //     and make sure promotion does the same.
-    //
-    //  3. An empty waitlist, and a full course with people waiting. Neither
-    //     should throw or loop forever.
-    //
-    //  4. The method skips a candidate who is no longer eligible. Set that up
-    //     and check that the next person gets the seat instead.
-    //
-    //  5. leaveWaitlist() for someone who is on the list and for someone who
-    //     is not.
-    //
-    // ------------------------------------------------------------------
-    // ALSO YOURS: the regression test
-    // ------------------------------------------------------------------
-    //
-    // The assignment asks for one test that fails while a defect is present and
-    // passes after the fix, and that stays in the final suite.
-    //
-    // How to do it honestly:
-    //
-    //   a) Break something in promoteFromWaitlist on purpose. Pick a change a
-    //      real programmer could make by accident - a forgotten line, a wrong
-    //      collection, a swapped order - not something absurd.
-    //   b) Run the suite. If every test still passes, your suite has a hole:
-    //      that is the interesting part. Write the test that catches it.
-    //   c) Watch it fail. Take a screenshot - you will want it for the report.
-    //   d) Undo the defect. Watch the test pass.
-    //   e) Keep the test, tag it @Tag("regression"), and write the whole story
-    //      up in docs/regression-test.md: what the defect was, why it was easy
-    //      to miss, which assertion catches it.
-    //
-    // Hint on where to look: promotion touches two collections. Ask yourself
-    // what happens to the OTHER one, and whether the enrolled set would even
-    // reveal the mistake.
+
+    // WHY: 02 joined the waitlist before 03, so 02 must get the seat first.
+    @Test
+    @DisplayName("the student who joined the waitlist first gets the seat first")
+    void waitlistIsFirstInFirstOut() {
+        service.enroll("20210002", "SWE431");
+        service.enroll("20210003", "SWE431");
+
+        service.withdraw("20210001", "SWE431");   // a seat opens
+
+        assertTrue(course.isEnrolled("20210002"));
+        assertFalse(course.isEnrolled("20210003"));
+    }
+
+    // WHY: enroll() adds credits, so promotion must add them too (0 -> 3).
+    @Test
+    @DisplayName("a promoted student receives the course credits")
+    void promotedStudentReceivesCredits() {
+        service.enroll("20210002", "SWE431");
+
+        service.withdraw("20210001", "SWE431");
+
+        assertEquals(3, service.getStudent("20210002").getCurrentCredits());
+    }
+
+    // WHY: people are waiting but there is no free seat, so nobody may get in.
+    @Test
+    @DisplayName("a full course promotes nobody")
+    void fullCoursePromotesNobody() {
+        service.enroll("20210002", "SWE431");
+
+        assertFalse(service.promoteFromWaitlist("SWE431"));
+        assertEquals(1, course.getEnrolledCount());
+    }
+
+    // WHY: 02 is first in line but inactive, so the seat must go to 03.
+    // The timeout stops the test if the loop gets stuck on 02.
+    @Test
+    @Timeout(value = 2, threadMode = Timeout.ThreadMode.SEPARATE_THREAD)
+    @DisplayName("an ineligible student at the head is skipped")
+    void ineligibleCandidateIsSkipped() {
+        service.enroll("20210002", "SWE431");
+        service.enroll("20210003", "SWE431");
+        service.getStudent("20210002").setActive(false);
+
+        service.withdraw("20210001", "SWE431");
+
+        assertTrue(course.isEnrolled("20210003"));
+        assertFalse(course.isEnrolled("20210002"));
+    }
+
+    // REGRESSION TEST - see docs/regression-test.md
+    // WHY: promotion must add the student to the course AND remove them from
+    // the waitlist. Checking isEnrolled() alone would not catch a missing
+    // removal, so the second assertion is the one that matters.
+    @Test
+    @Tag("regression")
+    @DisplayName("REGRESSION: a promoted student is removed from the waitlist")
+    void promotedStudentLeavesWaitlist() {
+        service.enroll("20210002", "SWE431");
+
+        service.withdraw("20210001", "SWE431");
+
+        assertTrue(course.isEnrolled("20210002"));
+        assertFalse(course.isWaitlisted("20210002"),
+                "a promoted student must not stay on the waitlist");
+    }
 }

@@ -9,7 +9,7 @@ asks for a brief record of each member's contribution.
 | 2 | | Enrollment eligibility and prerequisites | `Area2EligibilityTest` | | |
 | 3 | | Course capacity and duplicate enrollment | `Area3CapacityTest` | | |
 | 4 | Ebrar Sena Kılıçkaya | Course withdrawal | `Area4WithdrawalTest` | 6 new tests + 1 completed example | Documented all 7 test cases in `docs/test-design.md`. All 7 passed after merging into `main`. |
-| 5 | | Waitlist and promotion | `Area5WaitlistTest` | | |
+| 5 | Ömer Faruk Soylu | Waitlist and promotion | `Area5WaitlistTest` | 4 new tests + 1 regression test (`promotedStudentLeavesWaitlist`) | Wrote `docs/regression-test.md` (defect, failing run, fix). All 6 tests in `Area5WaitlistTest` pass. |
 
 ## Shared deliverables
 
@@ -19,7 +19,7 @@ Assign an owner to each of these so nothing is left until the last day.
 | --- | --- | --- |
 | `docs/decision-table.md` | | |
 | `docs/basis-paths.md` (control-flow graph drawing) | | |
-| `docs/regression-test.md` | | |
+| `docs/regression-test.md` | Ömer Faruk Soylu | Yes |
 | `docs/test-design.md` | | |
 | Coverage report (`mvn clean test`, then `target/site/jacoco/index.html`) | | |
 | `README.md` | | |
@@ -36,6 +36,6 @@ they designed and why they chose it. The full JUnit suite is run live.
 | 2 | | 3 |
 | 3 | | 3 |
 | 4 | `withdrawalIsRejectedInWeekEleven` | 3 |
-| 5 | | 3 |
+| 5 | `promotedStudentLeavesWaitlist` (regression test) | 3 |
 
 Leave the last minute for running `mvn test` in front of the class.
