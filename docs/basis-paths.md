@@ -1,6 +1,6 @@
 # Control-Flow Graph and Basis Path Analysis
 
-> **Owner: Area 3 – Sude Nur YILDIRIM**
+**Sude Nur YILDIRIM**
 
 ## Method
 
