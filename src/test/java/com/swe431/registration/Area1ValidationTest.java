@@ -6,7 +6,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
-
+import org.junit.jupiter.params.provider.NullSource;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -116,6 +116,17 @@ class Area1ValidationTest {
     @DisplayName("rejects IDs of the right length that are not purely digits")
     void rejectsNonDigitIds(String id) {
         assertFalse(Validator.isValidStudentId(id));
+    }
+    
+    // WHY: a missing ID is a normal "invalid" answer, not a crash. If the null
+    // guard were removed this test would fail with a NullPointerException
+    // instead of returning false, which is exactly the regression it protects.
+    @ParameterizedTest
+    @NullSource
+    @DisplayName("treats null as invalid rather than throwing")
+    void nullIsInvalidNotAnError(String value) {
+        assertFalse(Validator.isValidStudentId(value));
+        assertFalse(Validator.isValidCourseCode(value));
     }
     // ------------------------------------------------------------------
     // YOUR WORK - at least 4 more tests
