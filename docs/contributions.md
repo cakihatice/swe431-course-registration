@@ -6,7 +6,7 @@ asks for a brief record of each member's contribution.
 | Member | Name | Area | Test class | Tests written | Other work |
 | --- | --- | --- | --- | --- | --- |
 | 1 | Hatice Çakı | Student ID and course code validation | `Area1ValidationTest` | 8 test methods, 18 invocations | Project setup, GitHub repository, Area 1 section of test design |
-| 2 | | Enrollment eligibility and prerequisites | `Area2EligibilityTest` | | |
+| 2 | İbrahim Can | Enrollment eligibility and prerequisites | `EligibilityTest` | 15 new test invocations + 1 worked example | Wrote `docs/decision-table.md` and tested all eight eligibility rules, GPA boundary values, courses with no prerequisites, partially completed prerequisites, and enrollment rejection without adding the student to the course roster. |
 | 3 | Sude Nur Yıldırım | Course capacity and duplicate enrollment | `Area3CapacityTest` | 6 new tests + 1 worked example | Capacity boundary tests (`lastSeatIsGiven`, `studentBeyondCapacityGetsNoSeat`) and duplicate enrollment/credit/seat-preservation tests. Wrote `docs/basis-paths.md`. Draw CFG. |
 | 4 | Ebrar Sena Kılıçkaya | Course withdrawal | `Area4WithdrawalTest` | 6 new tests + 1 completed example | Documented all 7 test cases in `docs/test-design.md`. All 7 passed after merging into `main`. |
 | 5 | Ömer Faruk Soylu | Waitlist and promotion | `Area5WaitlistTest` | 7 new tests + 1 regression test (`promotedStudentLeavesWaitlist`) | Wrote `docs/regression-test.md` (defect, failing run, fix) and the Area 5 section of `docs/test-design.md`. All 9 tests in `Area5WaitlistTest` pass. |
@@ -33,7 +33,7 @@ they designed and why they chose it. The full JUnit suite is run live.
 | Member | Test they will present | Minutes |
 | --- | --- | --- |
 | Hatice Çakı |`lengthBoundary` | 3 |
-| İbrahim Can | | 3 |
+| İbrahim Can | `enrollRejectsStudentWithMissingPrerequisite` | 3 |
 | Sude Nur Yıldırım | `duplicateOnFullCourseIsStillAlreadyEnrolled` | 3 |
 | Ebrar Sena Kılıçkaya | `withdrawalIsRejectedInWeekEleven` | 3 |
 | Ömer Faruk Soylu | `promotedStudentLeavesWaitlist` (regression test) | 3 |
